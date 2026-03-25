@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Équipements sensibles × ZICH R1.15</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0c12;--card:#12151f;--card2:#181c28;--border:#1f2435;--border2:#282e42;
+  --text:#e8ecf4;--text2:#8690ab;--text3:#4a5270;
+  --accent:#5b8af5;--accentDim:rgba(91,138,245,0.10);--accentGlow:rgba(91,138,245,0.25);
+  --r0:#64748b;--r1:#eab308;--r2:#f59e0b;--r3:#ef4444;--r4:#dc2626;--r5:#991b1b;
+  --cyan:#06b6d4;--green:#10b981;--red:#f87171;
+  --radius:10px;--radiusSm:6px;
+  /* Premium animation curves */
+  --ease-out-expo:cubic-bezier(0.16,1,0.3,1);
+  --ease-out-quart:cubic-bezier(0.25,1,0.5,1);
+  --ease-in-out-quint:cubic-bezier(0.83,0,0.17,1);
+  --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+  --ease-smooth:cubic-bezier(0.4,0,0,1);
+}
+
+/* ── Premium keyframes ── */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(12px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes fadeInLeft{
+  from{opacity:0;transform:translateX(-16px);}
+  to{opacity:1;transform:translateX(0);}
+}
+@keyframes fadeInRight{
+  from{opacity:0;transform:translateX(16px);}
+  to{opacity:1;transform:translateX(0);}
+}
+@keyframes fadeInScale{
+  from{opacity:0;transform:scale(0.92);}
+  to{opacity:1;transform:scale(1);}
+}
+@keyframes slideInRight{
+  from{opacity:0;transform:translateX(30px);}
+  to{opacity:1;transform:translateX(0);}
+}
+@keyframes pulseGlow{
+  0%,100%{box-shadow:0 0 0 0 rgba(91,138,245,0);}
+  50%{box-shadow:0 0 0 4px rgba(91,138,245,0.08);}
+}
+@keyframes drawIn{
+  from{stroke-dashoffset:var(--dash-total);}
+  to{stroke-dashoffset:0;}
+}
+@keyframes barGrowV{
+  from{transform:scaleY(0);}
+  to{transform:scaleY(1);}
+}
+@keyframes barGrowH{
+  from{transform:scaleX(0);}
+  to{transform:scaleX(1);}
+}
+@keyframes counterPop{
+  0%{transform:scale(1);}
+  40%{transform:scale(1.08);}
+  100%{transform:scale(1);}
+}
+@keyframes shimmer{
+  0%{background-position:-200% 0;}
+  100%{background-position:200% 0;}
+}
+
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;}
+
+/* ── Canvas markers: hover handled via JS events ── */
+
+/* ── Canvas markers: hover handled via JS events ── */
+
+/* ── LEFT SIDEBAR ── */
+#sidebar{
+  width:370px;flex-shrink:0;display:flex;flex-direction:column;
+  background:var(--card);border-right:1px solid var(--border);
+  z-index:500;position:relative;
+}
+#brand{
+  padding:22px 24px 18px;
+  background:linear-gradient(160deg,var(--card) 0%,#151929 50%,var(--card2) 100%);
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+  animation:fadeInLeft 0.6s var(--ease-out-expo) both;
+}
+#brand::before{
+  content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;
+  background:radial-gradient(circle,rgba(91,138,245,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+#brand h1{
+  font-size:17px;font-weight:700;letter-spacing:-0.3px;
+  margin-bottom:6px;display:flex;align-items:center;gap:10px;
+}
+#brand h1 svg{flex-shrink:0;opacity:0.6;}
+#brand .tagline{font-size:11.5px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pill{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+  padding:2px 9px;border-radius:4px;letter-spacing:0.4px;
+}
+.pill-red{background:rgba(220,38,38,0.15);color:#fca5a5;border:1px solid rgba(220,38,38,0.25);}
+.pill-blue{background:var(--accentDim);color:var(--accent);border:1px solid rgba(91,138,245,0.18);}
+
+/* Stats row */
+#stats-row{display:flex;padding:10px 20px;gap:10px;border-bottom:1px solid var(--border);background:var(--bg);}
+.stat-card{
+  flex:1;padding:10px 12px;border-radius:var(--radiusSm);
+  background:var(--card2);border:1px solid var(--border);
+  transition:border-color .25s var(--ease-out-quart),transform .25s var(--ease-out-quart),box-shadow .25s var(--ease-out-quart);
+  animation:fadeInUp 0.5s var(--ease-out-expo) both;
+  will-change:transform;
+}
+.stat-card:nth-child(1){animation-delay:0.1s;}
+.stat-card:nth-child(2){animation-delay:0.18s;}
+.stat-card:nth-child(3){animation-delay:0.26s;}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,0.15);}
+.stat-card .sv{
+  font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600;
+  transition:color .3s var(--ease-out-quart),transform .2s var(--ease-spring);
+}
+.stat-card:hover .sv{transform:scale(1.04);}
+.stat-card .sl{font-size:9.5px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+
+/* Legend / Collapsible sections */
+.section{padding:0;border-bottom:1px solid var(--border);}
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 22px;cursor:pointer;user-select:none;
+  transition:background .2s var(--ease-out-quart);
+}
+.section-header:hover{background:rgba(255,255,255,0.02);}
+.section-title{
+  font-size:9.5px;text-transform:uppercase;letter-spacing:1.8px;
+  color:var(--text3);font-weight:600;margin:0;
+}
+.section-chevron{
+  color:var(--text3);transition:transform .35s var(--ease-out-expo),color .2s;
+  flex-shrink:0;display:flex;align-items:center;
+}
+.section-header:hover .section-chevron{color:var(--text2);}
+.section.collapsed .section-chevron{transform:rotate(-90deg);}
+.section-body{
+  padding:0 22px 14px;
+  max-height:500px;overflow:hidden;
+  transition:max-height .4s var(--ease-out-expo),
+             padding .35s var(--ease-out-expo),
+             opacity .25s var(--ease-out-quart);
+  opacity:1;
+}
+.section.collapsed .section-body{
+  max-height:0;padding-top:0;padding-bottom:0;opacity:0;
+}
+.leg-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;}
+.leg-item{
+  display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:var(--radiusSm);
+  cursor:pointer;user-select:none;transition:all .2s var(--ease-out-quart);font-size:12px;font-weight:400;
+}
+.leg-item:hover{background:rgba(255,255,255,0.03);transform:translateX(2px);}
+.leg-item.off{opacity:0.2;}
+.leg-item.off .leg-dot{filter:grayscale(1);}
+.leg-dot{
+  width:10px;height:10px;border-radius:50%;flex-shrink:0;
+  transition:transform .25s var(--ease-spring),box-shadow .25s var(--ease-out-quart);
+}
+.leg-item:hover .leg-dot{transform:scale(1.35);box-shadow:0 0 8px currentColor;}
+.leg-count{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text3);margin-left:auto;}
+.contour-row{display:flex;gap:16px;margin-top:10px;}
+.contour-chip{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);}
+.contour-ring{width:10px;height:10px;border-radius:50%;border:2.5px solid;}
+
+/* Vulnerability info notice */
+.vuln-notice{
+  display:flex;align-items:flex-start;gap:8px;
+  margin-top:10px;padding:8px 10px;border-radius:var(--radiusSm);
+  background:rgba(91,138,245,0.06);border:1px solid rgba(91,138,245,0.12);
+  font-size:10px;line-height:1.45;color:var(--text2);
+}
+.vuln-notice svg{flex-shrink:0;margin-top:1px;color:var(--accent);opacity:0.7;}
+.vuln-notice b{color:var(--text);font-weight:600;}
+
+/* Filters */
+.filter-row{display:flex;gap:8px;}
+.filter-row select{
+  flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border);
+  padding:8px 10px;border-radius:var(--radiusSm);font-size:11px;font-family:'DM Sans',sans-serif;
+  cursor:pointer;outline:none;transition:border-color .25s var(--ease-out-quart),box-shadow .3s var(--ease-out-expo);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234a5270'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  padding-right:28px;
+}
+.filter-row select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentDim),0 4px 12px rgba(91,138,245,0.06);}
+.filter-row.stack{flex-direction:column;}
+
+/* Search */
+#search-wrap{padding:0 22px 14px;}
+#search-wrap input{
+  width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);
+  padding:10px 14px 10px 36px;border-radius:8px;font-size:12px;font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .25s var(--ease-out-quart),box-shadow .3s var(--ease-out-expo),transform .2s var(--ease-out-quart);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' fill='%234a5270' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:12px center;
+}
+#search-wrap input::placeholder{color:var(--text3);transition:color .2s;}
+#search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentDim),0 4px 16px rgba(91,138,245,0.08);transform:translateY(-1px);}
+#search-wrap input:focus::placeholder{color:var(--text2);}
+
+/* Results list */
+#results{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;}
+#results::-webkit-scrollbar{width:4px;}
+#results::-webkit-scrollbar-track{background:transparent;}
+#results::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+#results::-webkit-scrollbar-thumb:hover{background:var(--border2);}
+
+.res-item{
+  padding:10px 22px;border-bottom:1px solid rgba(255,255,255,0.02);
+  cursor:pointer;transition:background .2s var(--ease-out-quart),transform .2s var(--ease-out-quart),box-shadow .2s;display:flex;align-items:center;gap:10px;
+}
+.res-item:hover{background:rgba(91,138,245,0.05);transform:translateX(3px);}
+.res-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.res-info{flex:1;min-width:0;}
+.res-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.res-sub{font-size:10px;color:var(--text3);margin-top:1px;}
+.res-badge{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;
+  padding:3px 8px;border-radius:4px;flex-shrink:0;
+}
+.res-more{padding:12px 22px;font-size:11px;color:var(--text3);text-align:center;}
+
+/* ── MAP ── */
+#map{flex:1;background:#080a10;contain:layout style;}
+
+/* ── MarkerCluster custom styles ── */
+.marker-cluster{background:none !important;}
+.marker-cluster div{
+  background:var(--card) !important;border:2px solid var(--border2) !important;
+  color:var(--text) !important;font-family:'JetBrains Mono',monospace !important;
+  font-weight:700 !important;font-size:11px !important;
+  box-shadow:0 2px 6px rgba(0,0,0,0.3) !important;
+  width:36px !important;height:36px !important;margin-left:0 !important;margin-top:0 !important;
+  line-height:36px !important;text-align:center !important;border-radius:50% !important;
+}
+.marker-cluster-small div{
+  background:rgba(234,179,8,0.2) !important;border-color:rgba(234,179,8,0.4) !important;
+  color:#eab308 !important;
+}
+.marker-cluster-medium div{
+  background:rgba(245,158,11,0.2) !important;border-color:rgba(245,158,11,0.4) !important;
+  color:#f59e0b !important;width:40px !important;height:40px !important;line-height:40px !important;
+}
+.marker-cluster-large div{
+  background:rgba(239,68,68,0.2) !important;border-color:rgba(239,68,68,0.4) !important;
+  color:#ef4444 !important;width:46px !important;height:46px !important;line-height:46px !important;
+  font-size:12px !important;
+}
+
+.leaflet-tile-pane{transform:translateZ(0);}
+.leaflet-tile{backface-visibility:hidden;}
+.leaflet-zoom-anim .leaflet-zoom-animated{transform:translateZ(0);}
+.leaflet-fade-anim .leaflet-popup{transition:opacity .2s var(--ease-out-quart)!important;}
+.leaflet-overlay-pane canvas{transform:translateZ(0);}
+
+.leaflet-popup-content-wrapper{
+  background:var(--card)!important;color:var(--text)!important;
+  border-radius:14px!important;border:1px solid var(--border2)!important;
+  box-shadow:0 16px 64px rgba(0,0,0,0.6),0 0 0 1px rgba(91,138,245,0.05)!important;
+  overflow:hidden;
+  animation:fadeInScale 0.3s var(--ease-out-expo) both;
+}
+.leaflet-popup-tip{background:var(--card)!important;border:1px solid var(--border2)!important;}
+.leaflet-popup-content{margin:0!important;padding:0!important;min-width:290px;font-family:'DM Sans',sans-serif!important;}
+.leaflet-popup-close-button{color:var(--text3)!important;font-size:20px!important;top:10px!important;right:12px!important;transition:color .15s!important;}
+.leaflet-popup-close-button:hover{color:var(--text)!important;}
+
+.pop-header{padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start;}
+.pop-icon{
+  width:40px;height:40px;border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.pop-hinfo{flex:1;min-width:0;}
+.pop-title{font-size:14px;font-weight:600;line-height:1.3;margin-bottom:3px;}
+.pop-type{font-size:11px;color:var(--text2);}
+.pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.pop-cell{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.025);border-right:1px solid rgba(255,255,255,0.025);}
+.pop-cell:nth-child(2n){border-right:none;}
+.pop-cell .pc-icon{font-size:13px;margin-bottom:3px;}
+.pop-cell .pc-label{font-size:9px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:3px;font-weight:500;}
+.pop-cell .pc-val{font-size:12px;font-weight:500;}
+.pop-cell .pc-val.mono{font-family:'JetBrains Mono',monospace;font-weight:600;}
+.pop-footer{padding:10px 16px;background:rgba(0,0,0,0.2);font-size:10px;color:var(--text3);}
+.pop-footer span{color:var(--text2);}
+
+/* Controls */
+.leaflet-control-zoom a{
+  background:var(--card)!important;color:var(--text)!important;
+  border-color:var(--border)!important;border-radius:var(--radiusSm)!important;
+  transition:background .15s!important;
+}
+.leaflet-control-zoom a:hover{background:var(--card2)!important;}
+.leaflet-control-zoom{border:none!important;border-radius:var(--radius)!important;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.35)!important;}
+#rs-wrapper.open ~ #map .leaflet-control-container .leaflet-top.leaflet-right,
+body:has(#rs-wrapper.open) .leaflet-top.leaflet-right{
+  right:370px;
+  transition:right .45s cubic-bezier(0.16,1,0.3,1);
+}
+.leaflet-top.leaflet-right{
+  transition:right .45s cubic-bezier(0.16,1,0.3,1);
+}
+.leaflet-control-layers{
+  background:var(--card)!important;border:1px solid var(--border)!important;
+  border-radius:var(--radius)!important;color:var(--text)!important;
+  box-shadow:0 4px 20px rgba(0,0,0,0.35)!important;
+}
+.leaflet-control-layers label{color:var(--text)!important;font-size:12px;font-family:'DM Sans',sans-serif!important;}
+.leaflet-control-layers-separator{border-color:var(--border)!important;}
+
+/* ── Floating evac button (Leaflet custom control) ── */
+.evac-fab{
+  background:var(--card);border:1px solid rgba(220,38,38,0.3);border-radius:8px;
+  padding:9px 14px;display:flex;align-items:center;gap:8px;
+  font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:500;
+  color:#fca5a5;cursor:pointer;transition:all .3s var(--ease-out-expo);
+  box-shadow:0 4px 20px rgba(0,0,0,0.4),0 0 0 0 rgba(220,38,38,0);
+  white-space:nowrap;
+}
+.evac-fab:hover{
+  background:rgba(220,38,38,0.12);border-color:rgba(220,38,38,0.5);
+  box-shadow:0 6px 28px rgba(0,0,0,0.5),0 0 0 4px rgba(220,38,38,0.1);
+  color:#fee2e2;transform:translateY(-1px);
+}
+.evac-fab.active{
+  background:rgba(220,38,38,0.18);border-color:rgba(220,38,38,0.6);color:#fee2e2;
+  box-shadow:0 4px 24px rgba(0,0,0,0.5),0 0 0 3px rgba(220,38,38,0.15);
+}
+.evac-fab svg{flex-shrink:0;}
+.evac-fab-pulse{
+  width:7px;height:7px;border-radius:50%;background:#ef4444;
+  box-shadow:0 0 6px rgba(239,68,68,0.6);
+  animation:fabPulse 2s ease-in-out infinite;
+}
+@keyframes fabPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.7);}}
+
+/* ── Overlay + Slide panel ── */
+.evac-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  z-index:1100;opacity:0;pointer-events:none;
+  transition:opacity .35s var(--ease-out-quart);backdrop-filter:blur(3px);
+}
+.evac-overlay.open{opacity:1;pointer-events:auto;}
+
+.evac-panel{
+  position:fixed;top:0;right:0;bottom:0;width:420px;
+  background:var(--card);border-left:1px solid var(--border);
+  z-index:1200;transform:translateX(100%);
+  transition:transform .45s var(--ease-out-expo);
+  display:flex;flex-direction:column;
+  box-shadow:-8px 0 40px rgba(0,0,0,0.4);
+  will-change:transform;
+}
+.evac-panel.open{transform:translateX(0);}
+
+.evac-panel-header{
+  padding:20px 22px 16px;
+  background:linear-gradient(160deg,rgba(220,38,38,0.06) 0%,var(--card) 100%);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;
+  position:relative;
+}
+.evac-panel-header::after{
+  content:'';position:absolute;bottom:0;left:22px;right:22px;height:1px;
+  background:linear-gradient(90deg,rgba(220,38,38,0.3),transparent 80%);
+}
+.evac-panel-title-row{display:flex;align-items:center;gap:12px;}
+.evac-panel-icon{font-size:22px;}
+.evac-panel-title{font-size:15px;font-weight:700;letter-spacing:-0.3px;}
+.evac-panel-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.evac-close{
+  background:none;border:1px solid var(--border);border-radius:6px;
+  color:var(--text3);font-size:14px;width:32px;height:32px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s var(--ease-out-quart);flex-shrink:0;
+}
+.evac-close:hover{background:var(--card2);color:var(--text);border-color:var(--border2);transform:rotate(90deg);}
+
+.evac-panel-controls{
+  padding:14px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;background:var(--bg);
+}
+.evac-panel-controls select{
+  background:var(--card2);color:var(--text);border:1px solid var(--border);
+  padding:7px 28px 7px 10px;border-radius:var(--radiusSm);font-size:11px;
+  font-family:'DM Sans',sans-serif;cursor:pointer;outline:none;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234a5270'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+  transition:border-color .2s;
+}
+.evac-panel-controls select:focus{border-color:var(--accent);}
+.evac-summary{
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2);
+}
+.evac-summary strong{color:var(--red);font-weight:600;}
+
+/* ── Panel list items with gauge ── */
+.evac-panel-list{flex:1;overflow-y:auto;overflow-x:hidden;}
+.evac-panel-list::-webkit-scrollbar{width:4px;}
+.evac-panel-list::-webkit-scrollbar-track{background:transparent;}
+.evac-panel-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+.evac-row{
+  padding:14px 22px;border-bottom:1px solid rgba(255,255,255,0.025);
+  cursor:pointer;transition:background .2s var(--ease-out-quart),transform .2s var(--ease-out-quart);
+}
+.evac-row:hover{background:rgba(220,38,38,0.04);transform:translateX(3px);}
+.evac-row-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.evac-rank{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--text3);min-width:26px;
+}
+.evac-rank.top3{color:var(--red);}
+.evac-row-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.evac-row-info{flex:1;min-width:0;}
+.evac-row-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.evac-row-sub{font-size:10px;color:var(--text3);margin-top:1px;}
+.evac-row-risk{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;
+  padding:3px 8px;border-radius:4px;flex-shrink:0;
+}
+
+/* Gauge bar */
+.evac-gauge{display:flex;align-items:center;gap:10px;margin-left:36px;}
+.evac-gauge-track{
+  flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;
+  border:1px solid var(--border);
+}
+.evac-gauge-fill{
+  height:100%;border-radius:3px;
+  transition:width .6s var(--ease-out-expo);
+  min-width:2px;
+  transform-origin:left;
+}
+.evac-gauge-val{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  min-width:50px;text-align:right;
+}
+
+/* ── Flood zone legend ── */
+.flood-legend{margin-top:4px;}
+.flood-ramp{padding:0 2px;}
+.flood-ramp-bar{
+  height:8px;border-radius:4px;
+  background:linear-gradient(90deg,#1e3a5f 0%,#1a6b8a 20%,#2596be 40%,#f59e0b 60%,#ef4444 80%,#7f1d1d 100%);
+  opacity:0.85;
+}
+.flood-ramp-labels{
+  display:flex;justify-content:space-between;
+  font-size:8.5px;color:var(--text3);margin-top:3px;
+  font-family:'JetBrains Mono',monospace;
+}
+.flood-toggle{
+  position:relative;display:inline-block;width:30px;height:16px;cursor:pointer;
+}
+.flood-toggle input{opacity:0;width:0;height:0;}
+.flood-slider{
+  position:absolute;inset:0;background:var(--border);border-radius:8px;
+  transition:background .25s var(--ease-out-quart);
+}
+.flood-slider::before{
+  content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;
+  background:var(--text3);border-radius:50%;transition:all .25s var(--ease-out-expo);
+}
+.flood-toggle input:checked+.flood-slider{background:rgba(37,150,190,0.4);}
+.flood-toggle input:checked+.flood-slider::before{
+  transform:translateX(14px);background:#2596be;
+  box-shadow:0 0 4px rgba(37,150,190,0.5);
+}
+
+/* ── RIGHT SIDEBAR (Analytics) ── */
+#rs-wrapper{
+  position:fixed;top:0;right:0;bottom:0;
+  z-index:800;pointer-events:none;
+}
+#rsidebar{
+  position:absolute;top:0;right:0;bottom:0;width:360px;
+  display:flex;flex-direction:column;
+  background:var(--card);border-left:1px solid var(--border);
+  transform:translateX(100%);
+  transition:transform .45s var(--ease-out-expo);
+  will-change:transform;
+  box-shadow:-6px 0 30px rgba(0,0,0,0.25);
+  pointer-events:auto;
+}
+#rs-wrapper.open #rsidebar{
+  transform:translateX(0);
+}
+/* Toggle button — always visible */
+.rs-toggle{
+  position:absolute;top:50%;right:0;transform:translateY(-50%);
+  width:44px;
+  background:var(--card);border:1px solid var(--border);
+  border-right:none;border-radius:10px 0 0 10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:12px 6px;
+  cursor:pointer;z-index:810;
+  color:var(--text3);
+  transition:background .25s var(--ease-out-quart),color .2s,border-color .25s var(--ease-out-quart),box-shadow .25s,right .45s var(--ease-out-expo);
+  box-shadow:-3px 0 14px rgba(0,0,0,0.3);
+  pointer-events:auto;
+}
+#rs-wrapper.open .rs-toggle{
+  right:360px;
+}
+.rs-toggle:hover{background:var(--card2);color:var(--accent);border-color:var(--accent);box-shadow:-3px 0 20px rgba(0,0,0,0.4),0 0 12px rgba(91,138,245,0.1);}
+.rs-toggle svg{transition:transform .4s var(--ease-out-expo);flex-shrink:0;}
+.rs-toggle-label{
+  font-size:9px;font-weight:600;letter-spacing:0.5px;
+  writing-mode:vertical-rl;text-orientation:mixed;
+  text-transform:uppercase;white-space:nowrap;
+}
+/* Collapsed state (default) */
+#rs-wrapper:not(.open) .rs-toggle{
+  border-color:var(--accent);background:rgba(91,138,245,0.08);color:var(--accent);
+}
+#rs-wrapper.open .rs-toggle svg{transform:rotate(180deg);}
+#rs-wrapper:not(.open) .rs-toggle .rs-toggle-label-open{display:block;}
+#rs-wrapper:not(.open) .rs-toggle .rs-toggle-label-close{display:none;}
+#rs-wrapper.open .rs-toggle .rs-toggle-label-open{display:none;}
+#rs-wrapper.open .rs-toggle .rs-toggle-label-close{display:block;}
+.rs-tabs{
+  display:flex;border-bottom:1px solid var(--border);background:var(--bg);
+  padding:0;flex-shrink:0;position:relative;
+}
+.rs-tab{
+  flex:1;padding:11px 6px 10px;text-align:center;font-size:10px;font-weight:500;
+  color:var(--text3);cursor:pointer;transition:color .25s var(--ease-out-quart),background .25s var(--ease-out-quart);
+  border-bottom:2px solid transparent;letter-spacing:0.2px;
+  white-space:nowrap;overflow:hidden;
+  position:relative;
+}
+.rs-tab::after{
+  content:'';position:absolute;bottom:-1px;left:50%;width:0;height:2px;
+  background:var(--accent);border-radius:1px;
+  transition:width .35s var(--ease-out-expo),left .35s var(--ease-out-expo);
+}
+.rs-tab:hover{color:var(--text2);background:rgba(255,255,255,0.02);}
+.rs-tab.active{color:var(--accent);border-bottom-color:transparent;background:rgba(91,138,245,0.04);}
+.rs-tab.active::after{width:60%;left:20%;}
+.rs-tab-icon{font-size:15px;display:block;margin-bottom:3px;}
+
+.rs-panel{display:none;flex:1;overflow-y:auto;padding:20px 22px;animation:fadeInUp 0.4s var(--ease-out-expo) both;}
+.rs-panel.active{display:flex;flex-direction:column;}
+.rs-panel::-webkit-scrollbar{width:4px;}
+.rs-panel::-webkit-scrollbar-track{background:transparent;}
+.rs-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+.rs-header{margin-bottom:18px;}
+.rs-title{font-size:14px;font-weight:700;margin-bottom:3px;letter-spacing:-0.3px;}
+.rs-sub{font-size:10.5px;color:var(--text3);line-height:1.5;}
+
+/* ── Summary cards row ── */
+.rs-kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;}
+.rs-kpi{
+  padding:10px 12px;border-radius:var(--radiusSm);
+  background:var(--bg);border:1px solid var(--border);
+  transition:border-color .25s var(--ease-out-quart),transform .25s var(--ease-out-quart),box-shadow .25s;
+}
+.rs-kpi:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+.rs-kpi-val{
+  font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;
+  line-height:1.1;margin-bottom:2px;
+}
+.rs-kpi-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;font-weight:500;}
+
+/* ── Gauge (Indice de Gravité) ── */
+.gauge-wrap{text-align:center;padding:8px 0 6px;}
+.gauge-arc-wrap{position:relative;width:200px;height:115px;margin:0 auto 8px;}
+.gauge-arc-wrap svg{display:block;}
+.gauge-score-overlay{
+  position:absolute;bottom:6px;left:0;right:0;text-align:center;
+}
+.gauge-score{
+  font-family:'JetBrains Mono',monospace;font-size:42px;font-weight:700;
+  line-height:1;transition:color .5s var(--ease-out-expo);
+}
+.gauge-score-unit{font-size:14px;font-weight:500;color:var(--text3);margin-left:1px;}
+.gauge-label{
+  font-size:11.5px;font-weight:600;margin:6px 0 4px;
+  padding:4px 14px;border-radius:20px;display:inline-block;
+  transition:all .5s var(--ease-out-expo);
+}
+.gauge-label-sub{font-size:10px;color:var(--text3);margin-bottom:14px;}
+.gauge-detail{
+  margin-top:10px;padding:0;background:transparent;border:none;
+  display:flex;flex-direction:column;gap:6px;
+}
+.gauge-detail-row{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;
+  background:var(--bg);border-radius:var(--radiusSm);border:1px solid var(--border);
+  font-size:11px;transition:border-color .2s var(--ease-out-quart),transform .15s var(--ease-out-quart);
+}
+.gauge-detail-row:hover{border-color:var(--border2);transform:translateX(2px);}
+.gauge-detail-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.gauge-detail-label{flex:1;color:var(--text2);}
+.gauge-detail-val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;}
+.gauge-detail-bar{width:50px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.gauge-detail-bar-fill{height:100%;border-radius:2px;transition:width .5s var(--ease-out-expo);transform-origin:left;}
+
+/* ── Vertical bar chart (Menace) ── */
+.bar-v-wrap{
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 14px 12px;position:relative;
+}
+.bar-v-chart{
+  display:flex;align-items:flex-end;justify-content:space-around;
+  gap:10px;height:200px;padding:8px 6px 0;margin-bottom:0;position:relative;z-index:1;
+}
+.bar-v-col{
+  display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;max-width:52px;
+  height:100%;justify-content:flex-end;
+}
+.bar-v-val{
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+  transition:color .3s;
+}
+.bar-v-bar{
+  width:100%;border-radius:6px 6px 3px 3px;min-height:4px;
+  transition:height .7s var(--ease-out-expo),filter .2s,transform .2s var(--ease-spring);
+  cursor:pointer;position:relative;flex-shrink:0;
+  transform-origin:bottom;
+}
+.bar-v-bar:hover{filter:brightness(1.25);transform:scaleX(1.06) translateY(-2px);}
+.bar-v-bar::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,0.12) 0%,transparent 60%);
+  pointer-events:none;
+}
+.bar-v-label{
+  font-size:10px;color:var(--text2);text-align:center;
+  font-weight:600;letter-spacing:0.3px;
+}
+.bar-v-total{
+  text-align:center;margin-top:12px;font-size:10px;color:var(--text3);
+  font-family:'JetBrains Mono',monospace;
+}
+.bar-v-total b{color:var(--text);font-weight:700;font-size:12px;}
+
+/* ── Horizontal bars (Types) ── */
+.bar-h-list{display:flex;flex-direction:column;gap:10px;}
+.bar-h-row{
+  padding:10px 12px;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radiusSm);transition:border-color .2s var(--ease-out-quart),transform .2s var(--ease-out-quart),box-shadow .2s;
+}
+.bar-h-row:hover{border-color:var(--border2);transform:translateX(2px);}
+.bar-h-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.bar-h-rank{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+  color:var(--text3);min-width:18px;
+}
+.bar-h-rank.top3{color:var(--red);}
+.bar-h-label{
+  flex:1;font-size:11.5px;color:var(--text);font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bar-h-val{
+  font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;
+}
+.bar-h-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.bar-h-fill{
+  height:100%;border-radius:3px;
+  transition:width .7s var(--ease-out-expo);
+  position:relative;
+  transform-origin:left;
+}
+.bar-h-fill::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,rgba(255,255,255,0.15) 0%,transparent 70%);
+}
+
+/* Expand chevron */
+.bar-h-chevron{
+  color:var(--text3);transition:transform .3s var(--ease-out-expo),color .2s;flex-shrink:0;
+  display:flex;align-items:center;
+}
+.bar-h-chevron.open{transform:rotate(180deg);color:var(--accent);}
+.bar-h-header{cursor:pointer;}
+.bar-h-header:hover .bar-h-chevron{color:var(--text2);}
+.bar-h-row.expanded{
+  border-color:var(--border2);background:var(--card2);
+}
+
+/* Site list inside expanded card */
+.bar-h-sites{
+  margin-top:8px;padding-top:8px;border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:2px;
+  max-height:220px;overflow-y:auto;
+}
+.bar-h-sites::-webkit-scrollbar{width:3px;}
+.bar-h-sites::-webkit-scrollbar-track{background:transparent;}
+.bar-h-sites::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+.bar-h-site{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 8px;border-radius:var(--radiusSm);
+  cursor:pointer;transition:background .2s var(--ease-out-quart),transform .15s var(--ease-out-quart);
+}
+.bar-h-site:hover{background:rgba(91,138,245,0.06);transform:translateX(3px);}
+.bar-h-site-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.bar-h-site-info{flex:1;min-width:0;}
+.bar-h-site-name{
+  font-size:11px;font-weight:500;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bar-h-site-meta{font-size:9px;color:var(--text3);margin-top:1px;}
+.bar-h-site-go{
+  flex-shrink:0;color:var(--text3);transition:color .15s;
+  display:flex;align-items:center;
+}
+.bar-h-site:hover .bar-h-site-go{color:var(--accent);}
+
+/* ── Donut (Accessibilité) ── */
+.donut-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0;
+}
+.donut-svg{flex-shrink:0;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.3));}
+.donut-center-val{
+  font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;fill:var(--text);
+}
+.donut-center-label{font-size:9px;fill:var(--text3);text-transform:uppercase;letter-spacing:1.2px;font-weight:500;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;width:100%;}
+.donut-leg-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radiusSm);
+  transition:border-color .2s var(--ease-out-quart),transform .2s var(--ease-out-quart),box-shadow .2s;
+}
+.donut-leg-item:hover{border-color:var(--border2);transform:translateX(2px);box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.donut-leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.donut-leg-icon{font-size:14px;}
+.donut-leg-info{flex:1;}
+.donut-leg-name{font-size:11.5px;font-weight:500;color:var(--text);}
+.donut-leg-desc{font-size:9px;color:var(--text3);margin-top:1px;}
+.donut-leg-right{text-align:right;}
+.donut-leg-pct{
+  font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;
+  display:block;line-height:1.1;
+}
+.donut-leg-count{
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);
+}
+
+@media(max-width:860px){
+  body{flex-direction:column-reverse;}
+  #sidebar{width:100%;height:40vh;border-right:none;border-top:1px solid var(--border);}
+  #rs-wrapper{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div id="brand">
+    <h1>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+      Équipements × ZICH
+    </h1>
+    <div class="tagline">
+      <span class="pill pill-red">R 1.15</span>
+      <span class="pill pill-blue" id="total-pill">— sites</span>
+      Scénario crue majeure
+    </div>
+  </div>
+
+  <div id="stats-row">
+    <div class="stat-card"><div class="sv" id="sv-visible">—</div><div class="sl">Affichés</div></div>
+    <div class="stat-card"><div class="sv" style="color:var(--red)" id="sv-risk">—</div><div class="sl">En risque</div></div>
+    <div class="stat-card"><div class="sv" style="color:var(--cyan)" id="sv-isole">—</div><div class="sl">Isolés</div></div>
+  </div>
+
+  <div class="section" id="sec-legend">
+    <div class="section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+      <div class="section-title">Niveau de risque</div>
+      <div class="section-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+    <div class="section-body">
+      <div class="leg-grid" id="legend"></div>
+      <div class="contour-row">
+        <div class="contour-chip"><div class="contour-ring" style="border-color:#111;"></div>Inondé</div>
+        <div class="contour-chip"><div class="contour-ring" style="border-color:var(--cyan);"></div>Isolé</div>
+        <div class="contour-chip"><div class="contour-ring" style="border-color:#475569;"></div>Au sec</div>
+      </div>
+      <div class="vuln-notice">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>La classification de vulnérabilité (Risque 1→5) ne concerne que les sites <b>inondés</b> <span style="color:#111">●</span> ou <b>isolés</b> <span style="color:var(--cyan)">●</span>. Les sites « Au sec » ne sont pas exposés.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-flood">
+    <div class="section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+      <div class="section-title">Zone inondable ZICH R1.15</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <label class="flood-toggle" onclick="event.stopPropagation()"><input type="checkbox" id="flood-toggle" checked><span class="flood-slider"></span></label>
+        <div class="section-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="flood-ramp">
+        <div class="flood-ramp-bar"></div>
+        <div class="flood-ramp-labels">
+          <span>0 m</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0</span><span>> 2 m</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-filters">
+    <div class="section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+      <div class="section-title">Filtres</div>
+      <div class="section-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+    <div class="section-body">
+      <div class="filter-row stack">
+        <select id="f-type"><option value="">Type : tous</option></select>
+        <select id="f-commune"><option value="">Commune : toutes</option></select>
+        <select id="f-acces"><option value="">Accès : tous</option><option value="1">🌊 Inondé</option><option value="2">🚧 Isolé</option><option value="0">✅ Au sec</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div id="search-wrap"><input type="text" id="search" placeholder="Rechercher un établissement…"></div>
+  <div id="results"></div>
+</div>
+
+<div id="map"></div>
+
+<!-- Right analytics sidebar -->
+<div id="rs-wrapper">
+  <div class="rs-toggle" id="rs-toggle" title="Masquer / Afficher le panneau statistique">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    <span class="rs-toggle-label rs-toggle-label-open">Statistiques</span>
+    <span class="rs-toggle-label rs-toggle-label-close">Fermer</span>
+  </div>
+  <div id="rsidebar">
+  <div class="rs-tabs">
+    <div class="rs-tab active" data-tab="tab-gauge"><div class="rs-tab-icon">🌡️</div>Gravité</div>
+    <div class="rs-tab" data-tab="tab-risk"><div class="rs-tab-icon">📊</div>Menace</div>
+    <div class="rs-tab" data-tab="tab-types"><div class="rs-tab-icon">🏥</div>Équipements</div>
+    <div class="rs-tab" data-tab="tab-access"><div class="rs-tab-icon">🔵</div>Accès</div>
+  </div>
+
+  <!-- Tab 1: Indice de Gravité -->
+  <div class="rs-panel active" id="tab-gauge">
+    <div class="rs-header">
+      <div class="rs-title">Indice de Gravité Global</div>
+      <div class="rs-sub">Score pondéré moyen des sites exposés — plus le score est proche de 5, plus la situation est critique.</div>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge-arc-wrap" id="g-arc"></div>
+      <div class="gauge-label" id="g-label"></div>
+      <div class="gauge-label-sub" id="g-label-sub"></div>
+    </div>
+    <div class="rs-kpi-row" id="g-kpis"></div>
+    <div class="gauge-detail" id="g-detail"></div>
+  </div>
+
+  <!-- Tab 2: Niveau de Menace -->
+  <div class="rs-panel" id="tab-risk">
+    <div class="rs-header">
+      <div class="rs-title">Niveau de Menace</div>
+      <div class="rs-sub">Nombre de sites par niveau de risque — filtrez par commune pour voir l'évolution locale.</div>
+    </div>
+    <div class="rs-kpi-row" id="risk-kpis"></div>
+    <div class="bar-v-wrap">
+      <div class="bar-v-chart" id="risk-bars"></div>
+    </div>
+    <div class="bar-v-total" id="risk-total"></div>
+  </div>
+
+  <!-- Tab 3: Top Équipements -->
+  <div class="rs-panel" id="tab-types">
+    <div class="rs-header">
+      <div class="rs-title">Top Équipements Sensibles</div>
+      <div class="rs-sub">Types les plus représentés en zone de risque — priorités d'évacuation et de mise en sécurité.</div>
+    </div>
+    <div class="bar-h-list" id="type-bars"></div>
+  </div>
+
+  <!-- Tab 4: Accessibilité -->
+  <div class="rs-panel" id="tab-access">
+    <div class="rs-header">
+      <div class="rs-title">Statut d'Accessibilité</div>
+      <div class="rs-sub">Répartition des sites selon leur accessibilité — les sites isolés sont coupés du réseau routier sans être directement inondés.</div>
+    </div>
+    <div class="donut-wrap" id="donut-wrap"></div>
+  </div>
+  </div>
+</div>
+
+<!-- Evacuation slide-over panel -->
+<div id="evac-overlay" class="evac-overlay"></div>
+<div id="evac-panel" class="evac-panel">
+  <div class="evac-panel-header">
+    <div class="evac-panel-title-row">
+      <div class="evac-panel-icon">⚠️</div>
+      <div>
+        <div class="evac-panel-title">Priorités d'évacuation</div>
+        <div class="evac-panel-sub">Sites à risque triés par population</div>
+      </div>
+    </div>
+    <button id="evac-close" class="evac-close" aria-label="Fermer">✕</button>
+  </div>
+  <div class="evac-panel-controls">
+    <select id="evac-count">
+      <option value="10">Top 10</option>
+      <option value="20">Top 20</option>
+      <option value="50">Top 50</option>
+    </select>
+    <div class="evac-summary" id="evac-summary"></div>
+  </div>
+  <div class="evac-panel-list" id="evac-list"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="data.js"></script>
+
+<script>
+// ═══════════════════════════════════════════
+// 1. CONFIGURATION
+// ═══════════════════════════════════════════
+const PAL=[
+  {mn:0,lb:"Au sec",cl:"#64748b",sz:4.5},
+  {mn:0.1,lb:"Risque 1",cl:"#eab308",sz:5.5},
+  {mn:1.1,lb:"Risque 2",cl:"#f59e0b",sz:6.5},
+  {mn:2.1,lb:"Risque 3",cl:"#ef4444",sz:7.5},
+  {mn:3.1,lb:"Risque 4",cl:"#dc2626",sz:8.5},
+  {mn:4.1,lb:"Risque 5",cl:"#991b1b",sz:10}
+];
+
+// ── Data accessor: D is now an array of arrays ──
+// [0]=lat, [1]=lon, [2]=name, [3]=typeIdx, [4]=address, [5]=communeIdx, [6]=risk, [7]=access, [8]=submersionIdx, [9]=capacity
+function rec(r){return{a:r[0],b:r[1],n:r[2],t:_T[r[3]],d:r[4],c:_C[r[5]],p:r[6],x:r[7],u:_U[r[8]],k:r[9]};}
+
+// ═══════════════════════════════════════════
+// 2. HELPERS
+// ═══════════════════════════════════════════
+function gp(p){for(let i=PAL.length-1;i>=0;i--)if(p>=PAL[i].mn)return PAL[i];return PAL[0];}
+function gs(x){return x===1?{c:"#111",w:2.5}:x===2?{c:"#06b6d4",w:2.5}:{c:"#475569",w:1.2};}
+
+function getIcon(t){
+  const m={"EHPAD":"🏥","Multi_accueil":"👶","ECOLE MATERNELLE":"🎒","ECOLE DE NIVEAU ELEMENTAIRE":"📚",
+    "Pont routier":"🌉","COLLEGE":"🏫","LYCEE GENERAL":"🎓","LYCEE PROFESSIONNEL":"🎓",
+    "LYCEE POLYVALENT":"🎓","CENTRE DE SECOURS":"🚒","Port de plaisance":"⚓","ESUP":"🎓"};
+  if(m[t])return m[t];
+  const tl=t.toLowerCase();
+  if(/cr[èe]che|accueil|garderie|jardin/.test(tl))return"👶";
+  if(/ecole|cole|élémentaire|maternelle/.test(tl))return"📚";
+  if(/lycee|lycée|college|collège|esup|formation/.test(tl))return"🎓";
+  if(/ehpad|usld|ssr|santé/.test(tl))return"🏥";
+  if(/pont/.test(tl))return"🌉";
+  if(/secours|pompier|caserne/.test(tl))return"🚒";
+  if(/icpe/.test(tl))return"🏭";
+  if(/port/.test(tl))return"⚓";
+  if(/commissariat|police|gendarmerie/.test(tl))return"🚔";
+  if(/station|gare/.test(tl))return"🚇";
+  if(/tron[çc]on/.test(tl))return"🛤️";
+  return"📍";
+}
+
+function popHtml(d){
+  const pal=gp(d.p);
+  const ac=d.x===1?"🌊 Inondé":d.x===2?"🚧 Isolé":"✅ Accessible";
+  const icon=getIcon(d.t);
+  return`<div class="pop-header">
+  <div class="pop-icon" style="background:${pal.cl}18;border:1px solid ${pal.cl}33">${icon}</div>
+  <div class="pop-hinfo">
+    <div class="pop-title">${d.n||'Sans nom'}</div>
+    <div class="pop-type">${d.t}</div>
+  </div>
+</div>
+<div class="pop-grid">
+  <div class="pop-cell"><div class="pc-icon">📍</div><div class="pc-label">Commune</div><div class="pc-val">${d.c}</div></div>
+  <div class="pop-cell"><div class="pc-icon">⚠️</div><div class="pc-label">Poids risque</div><div class="pc-val mono" style="color:${pal.cl}">${d.p} — ${pal.lb}</div></div>
+  <div class="pop-cell"><div class="pc-icon">🚦</div><div class="pc-label">Accès</div><div class="pc-val">${ac}</div></div>
+  <div class="pop-cell"><div class="pc-icon">🌊</div><div class="pc-label">Submersion</div><div class="pc-val" style="font-size:10px">${d.u||'—'}</div></div>
+  ${d.k?`<div class="pop-cell" style="grid-column:span 2"><div class="pc-icon">👥</div><div class="pc-label">Capacité</div><div class="pc-val mono">${d.k.toLocaleString('fr-FR')}</div></div>`:''}
+</div>
+<div class="pop-footer">📫 <span>${d.d||'Adresse non renseignée'}</span></div>`;
+}
+
+// Debounce for search
+function debounce(fn,ms){let t;return function(){clearTimeout(t);t=setTimeout(()=>fn.apply(this,arguments),ms);};}
+
+// Animate counter with premium easing
+function animNum(el,target){
+  const start=parseInt(el.textContent)||0;
+  if(start===target){el.textContent=target;return;}
+  const diff=target-start;
+  const duration=420;
+  let startTime=null;
+  // easeOutExpo curve
+  const ease=t=>t===1?1:1-Math.pow(2,-10*t);
+  const tick=(now)=>{
+    if(!startTime)startTime=now;
+    const elapsed=now-startTime;
+    const progress=Math.min(elapsed/duration,1);
+    const easedProgress=ease(progress);
+    el.textContent=Math.round(start+diff*easedProgress);
+    if(progress<1){requestAnimationFrame(tick);}
+    else{el.textContent=target;el.style.animation='counterPop 0.25s var(--ease-spring)';}
+  };
+  requestAnimationFrame(tick);
+}
+
+// ═══════════════════════════════════════════
+// 3. MAP INIT
+// ═══════════════════════════════════════════
+const map=L.map('map',{
+  zoomControl:true,preferCanvas:true,
+  renderer:L.canvas({padding:0.5,tolerance:3}),
+  zoomSnap:0.5,zoomDelta:0.5,
+  wheelDebounceTime:40,wheelPxPerZoomLevel:80,
+  zoomAnimation:true,fadeAnimation:false,markerZoomAnimation:false,
+  inertia:true,inertiaDeceleration:3500,inertiaMaxSpeed:2500,easeLinearity:0.1,
+  updateWhenZooming:false,updateWhenIdle:false,
+  keepBuffer:6,
+  tap:false
+}).setView([48.86,2.26],12);
+
+const basemaps={
+  "Sombre":L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© CartoDB',maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:8}),
+  "Clair":L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© CartoDB',maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:8}),
+  "Satellite":L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri, Maxar, Earthstar Geographics',maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:8}),
+  "OSM":L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:8}),
+  "Topo":L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap',maxZoom:17,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:8})
+};
+basemaps["Sombre"].addTo(map);
+L.control.layers(basemaps,null,{position:'topright',collapsed:true}).addTo(map);
+
+// ═══════════════════════════════════════════
+// 4. LAYER GROUP (MarkerCluster — optimized)
+// ═══════════════════════════════════════════
+const layer=L.markerClusterGroup({
+  disableClusteringAtZoom:15,
+  spiderfyOnMaxZoom:false,
+  showCoverageOnHover:false,
+  zoomToBoundsOnClick:true,
+  animate:false,
+  animateAddingMarkers:false,
+  chunkedLoading:true,
+  chunkInterval:30,
+  chunkDelay:0,
+  chunkProgress:null,
+  removeOutsideVisibleBounds:true,
+  maxClusterRadius:60,
+  iconCreateFunction:function(cluster){
+    const count=cluster.getChildCount();
+    let cls='marker-cluster-small';
+    if(count>=50)cls='marker-cluster-large';
+    else if(count>=10)cls='marker-cluster-medium';
+    return L.divIcon({html:'<div>'+count+'</div>',className:'marker-cluster '+cls,iconSize:[40,40]});
+  }
+}).addTo(map);
+
+// ═══════════════════════════════════════════
+// 4b. FLOOD ZONES (ZICH R1.15)
+// ═══════════════════════════════════════════
+const FLOOD_PAL=[
+  {cl:'#1e3a5f',op:0.35},  // 0: 0-0.5m
+  {cl:'#1a6b8a',op:0.40},  // 1: 0.5-1m
+  {cl:'#2596be',op:0.40},  // 2: 1-1.5m
+  {cl:'#f59e0b',op:0.35},  // 3: 1.5-2m
+  {cl:'#b91c1c',op:0.40}   // 4: >2m
+];
+const FLOOD_LABELS=['0 – 0,5 m','0,5 – 1 m','1 – 1,5 m','1,5 – 2 m','> 2 m'];
+
+const floodGroup=L.featureGroup();
+
+function buildFloodZones(){
+  try{
+  if(typeof Z==='undefined')return;
+  const byClass={};
+  Z.forEach(feat=>{
+    const dc=feat[0], polys=feat[1];
+    if(!byClass[dc])byClass[dc]=[];
+    polys.forEach(rings=>{
+      byClass[dc].push(rings.map(ring=>ring.map(c=>[c[1],c[0]])));
+    });
+  });
+  const classes=Object.keys(byClass).map(Number).sort((a,b)=>b-a);
+  const floodRenderer=L.canvas({padding:1.5,tolerance:0});
+  classes.forEach(dc=>{
+    const pal=FLOOD_PAL[dc];
+    L.polygon(byClass[dc],{
+      fillColor:pal.cl,fillOpacity:pal.op,
+      color:pal.cl,weight:0.3,opacity:0.15,
+      interactive:false,
+      renderer:floodRenderer,
+      smoothFactor:3
+    }).addTo(floodGroup);
+  });
+  }catch(err){console.warn('Flood build error:',err);}
+}
+buildFloodZones();
+
+// Auto-hide flood zones at low zoom
+let _floodVisible=true;
+function updateFloodVisibility(){
+  const z=map.getZoom();
+  const shouldShow=z>=10 && document.getElementById('flood-toggle').checked;
+  if(shouldShow&&!_floodVisible){
+    floodGroup.addTo(map);
+    floodGroup.bringToBack();
+    _floodVisible=true;
+  }else if(!shouldShow&&_floodVisible){
+    map.removeLayer(floodGroup);
+    _floodVisible=false;
+  }
+}
+if(map.getZoom()>=10){floodGroup.addTo(map);floodGroup.bringToBack();}
+else{_floodVisible=false;}
+map.on('zoomend',updateFloodVisibility);
+
+// Toggle flood zones
+document.getElementById('flood-toggle').onchange=function(){
+  updateFloodVisibility();
+};
+// Keep flood behind markers
+map.on('zoomend',function(){if(_floodVisible&&map.hasLayer(floodGroup))floodGroup.bringToBack();});
+
+// ═══════════════════════════════════════════
+// 5. BUILD DATA + MARKERS
+// ═══════════════════════════════════════════
+const total=D.length;
+document.getElementById('total-pill').textContent=total.toLocaleString('fr-FR')+' sites';
+
+// Extract filter lists from lookup tables
+const sT=document.getElementById('f-type');
+_T.slice().sort().forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sT.appendChild(o);});
+const sC=document.getElementById('f-commune');
+_C.slice().sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sC.appendChild(o);});
+
+// Pre-build markers — NO individual hover listeners (performance killer with 5000 markers)
+let _lastVisibleSet=new Set();
+const markers=new Array(total);
+for(let i=0;i<total;i++){
+  const r=D[i];
+  const p=r[6],x=r[7];
+  const pal=gp(p),st=gs(x);
+  const baseRadius=pal.sz;
+  const m=L.circleMarker([r[0],r[1]],{
+    radius:baseRadius,fillColor:pal.cl,fillOpacity:0.85,
+    color:st.c,weight:st.w,opacity:1,
+    interactive:false
+  });
+  m._i=i;m._pl=pal.lb;m._p=p;m._x=x;
+  m._baseR=baseRadius;m._baseW=st.w;m._baseC=st.c;m._palCl=pal.cl;
+  markers[i]=m;
+}
+
+// ── Hover system: dedicated overlay canvas — ZERO impact on main marker canvas ──
+let _hoveredMarker=null;
+let _isMapMoving=false;
+let _lastHoverCheck=0;
+
+// Lightweight hover overlay — draws a single highlight ring without touching marker styles
+const _hoverCanvas=document.createElement('canvas');
+_hoverCanvas.style.cssText='position:absolute;top:0;left:0;pointer-events:none;z-index:450;';
+const _hoverCtx=_hoverCanvas.getContext('2d');
+let _hoverRaf=0;
+
+function initHoverCanvas(){
+  const container=map.getContainer();
+  _hoverCanvas.width=container.clientWidth;
+  _hoverCanvas.height=container.clientHeight;
+  container.appendChild(_hoverCanvas);
+}
+map.whenReady(initHoverCanvas);
+// Resize with map
+map.on('resize',()=>{
+  const c=map.getContainer();
+  _hoverCanvas.width=c.clientWidth;
+  _hoverCanvas.height=c.clientHeight;
+  drawHoverRing();
+});
+
+function drawHoverRing(){
+  _hoverCtx.clearRect(0,0,_hoverCanvas.width,_hoverCanvas.height);
+  if(!_hoveredMarker||_isMapMoving)return;
+  const m=_hoveredMarker;
+  const pt=map.latLngToContainerPoint(m.getLatLng());
+  const r=m._baseR+5;
+  // Glow ring
+  _hoverCtx.beginPath();
+  _hoverCtx.arc(pt.x,pt.y,r+3,0,Math.PI*2);
+  _hoverCtx.strokeStyle=m._palCl;
+  _hoverCtx.globalAlpha=0.35;
+  _hoverCtx.lineWidth=3;
+  _hoverCtx.shadowColor=m._palCl;
+  _hoverCtx.shadowBlur=10;
+  _hoverCtx.stroke();
+  // Inner ring
+  _hoverCtx.beginPath();
+  _hoverCtx.arc(pt.x,pt.y,r,0,Math.PI*2);
+  _hoverCtx.globalAlpha=0.6;
+  _hoverCtx.lineWidth=2;
+  _hoverCtx.shadowBlur=0;
+  _hoverCtx.stroke();
+  _hoverCtx.globalAlpha=1;
+}
+
+map.on('mousemove',function(e){
+  if(_isMapMoving||e.originalEvent.buttons)return;
+  const now=performance.now();
+  if(now-_lastHoverCheck<60)return;
+  _lastHoverCheck=now;
+
+  const point=map.latLngToContainerPoint(e.latlng);
+  const zoom=map.getZoom();
+  // At clustered zoom levels, don't even try to hover individual markers
+  if(zoom<15){
+    if(_hoveredMarker){_hoveredMarker=null;drawHoverRing();map.getContainer().style.cursor='';}
+    return;
+  }
+
+  const hitR2=225;
+  let found=null,bestDist=hitR2;
+  const b=map.getBounds();
+  const sLat=b._southWest.lat,nLat=b._northEast.lat,wLng=b._southWest.lng,eLng=b._northEast.lng;
+
+  // Direct iteration over _lastVisibleSet — no hasLayer check, just bounds filter
+  for(const i of _lastVisibleSet){
+    const r=D[i];
+    const lat=r[0],lng=r[1];
+    if(lat<sLat||lat>nLat||lng<wLng||lng>eLng)continue;
+    const mp=map.latLngToContainerPoint([lat,lng]);
+    const dx=point.x-mp.x,dy=point.y-mp.y;
+    const d2=dx*dx+dy*dy;
+    if(d2<bestDist){bestDist=d2;found=markers[i];}
+  }
+
+  if(found===_hoveredMarker)return;
+  _hoveredMarker=found;
+  drawHoverRing();
+  map.getContainer().style.cursor=found?'pointer':'';
+});
+
+map.on('mouseout',function(){
+  if(_hoveredMarker){_hoveredMarker=null;drawHoverRing();map.getContainer().style.cursor='';}
+});
+map.on('movestart zoomstart',function(){_isMapMoving=true;if(_hoveredMarker){_hoveredMarker=null;drawHoverRing();map.getContainer().style.cursor='';}});
+map.on('moveend zoomend',function(){
+  drawHoverRing();
+  setTimeout(()=>{_isMapMoving=false;},80);
+});
+
+// ── Global click handler for non-interactive markers ──
+map.on('click',function(e){
+  const zoom=map.getZoom();
+  if(zoom<15)return; // clustered, let cluster handle it
+  const point=map.latLngToContainerPoint(e.latlng);
+  const hitR2=225;
+  let found=null,bestDist=hitR2;
+  const b=map.getBounds();
+  const sLat=b._southWest.lat,nLat=b._northEast.lat,wLng=b._southWest.lng,eLng=b._northEast.lng;
+  for(const i of _lastVisibleSet){
+    const r=D[i];
+    const lat=r[0],lng=r[1];
+    if(lat<sLat||lat>nLat||lng<wLng||lng>eLng)continue;
+    const mp=map.latLngToContainerPoint([lat,lng]);
+    const dx=point.x-mp.x,dy=point.y-mp.y;
+    const d2=dx*dx+dy*dy;
+    if(d2<bestDist){bestDist=d2;found=markers[i];}
+  }
+  if(found){
+    if(!found._popBound){
+      found.bindPopup(popHtml(rec(D[found._i])),{maxWidth:340,className:'custom-popup'});
+      found._popBound=true;
+    }
+    found.setStyle({interactive:true});
+    found.openPopup();
+    found.setStyle({interactive:false});
+  }
+});
+
+// Legend counts
+const legEl=document.getElementById('legend');
+const cnts={};PAL.forEach(p=>cnts[p.lb]=0);
+markers.forEach(m=>cnts[m._pl]++);
+let hidden=new Set();
+PAL.forEach(p=>{
+  const el=document.createElement('div');
+  el.className='leg-item';
+  el.style.animation=`fadeInUp 0.4s cubic-bezier(0.16,1,0.3,1) ${0.06*PAL.indexOf(p)+0.3}s both`;
+  el.innerHTML=`<div class="leg-dot" style="background:${p.cl};box-shadow:0 0 5px ${p.cl}55;"></div><span>${p.lb}</span><span class="leg-count">${cnts[p.lb]}</span>`;
+  el.onclick=()=>{if(hidden.has(p.lb)){hidden.delete(p.lb);el.classList.remove('off');}else{hidden.add(p.lb);el.classList.add('off');}apply();};
+  legEl.appendChild(el);
+});
+
+// ═══════════════════════════════════════════
+// 6. FLOATING EVAC BUTTON (Leaflet control)
+// ═══════════════════════════════════════════
+const EvacControl=L.Control.extend({
+  options:{position:'topleft'},
+  onAdd:function(){
+    const btn=L.DomUtil.create('div','evac-fab');
+    btn.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Priorités d'évacuation</span><div class="evac-fab-pulse"></div>`;
+    L.DomEvent.disableClickPropagation(btn);
+    btn.onclick=()=>openEvacPanel();
+    this._btn=btn;
+    return btn;
+  }
+});
+const evacCtrl=new EvacControl();
+map.addControl(evacCtrl);
+
+// ═══════════════════════════════════════════
+// 7. EVAC PANEL LOGIC
+// ═══════════════════════════════════════════
+const evacPanel=document.getElementById('evac-panel');
+const evacOverlay=document.getElementById('evac-overlay');
+const evacList=document.getElementById('evac-list');
+const evacSummary=document.getElementById('evac-summary');
+const evacCountSel=document.getElementById('evac-count');
+let evacN=10;
+
+function getEvacTop(n){
+  const atRisk=[];
+  for(let i=0;i<total;i++){
+    const r=D[i];
+    if(r[6]>0&&r[9]>0)atRisk.push({i,cap:r[9],risk:r[6]});
+  }
+  atRisk.sort((a,b)=>b.risk-a.risk||b.cap-a.cap);
+  return atRisk.slice(0,n);
+}
+
+function renderEvacPanel(){
+  const items=getEvacTop(evacN);
+  const maxCap=items.length?items[0].cap:1;
+  let totalPop=0;
+
+  evacList.innerHTML='';
+  const fr=document.createDocumentFragment();
+
+  items.forEach((item,rank)=>{
+    const r=D[item.i];
+    const pal=gp(r[6]);
+    totalPop+=item.cap;
+
+    // Gauge color based on risk
+    const gaugeCl=r[6]>=4?'#dc2626':r[6]>=3?'#ef4444':r[6]>=2?'#f59e0b':'#eab308';
+    const pct=Math.max(2,Math.round((item.cap/maxCap)*100));
+
+    const bc=r[6]>2?'rgba(239,68,68,0.12)':'rgba(234,179,8,0.12)';
+    const tc=r[6]>2?'#fca5a5':'#eab308';
+
+    const row=document.createElement('div');
+    row.className='evac-row';
+    row.style.opacity='0';
+    row.style.transform='translateX(20px)';
+    row.style.animation=`slideInRight 0.4s cubic-bezier(0.16,1,0.3,1) ${0.04*rank}s both`;
+    row.innerHTML=`
+      <div class="evac-row-top">
+        <div class="evac-rank ${rank<3?'top3':''}">#${rank+1}</div>
+        <div class="evac-row-dot" style="background:${pal.cl};box-shadow:0 0 4px ${pal.cl}55;"></div>
+        <div class="evac-row-info">
+          <div class="evac-row-name">${getIcon(_T[r[3]])} ${r[2]||'Sans nom'}</div>
+          <div class="evac-row-sub">${_T[r[3]]} · ${_C[r[5]]}</div>
+        </div>
+        <div class="evac-row-risk" style="background:${bc};color:${tc}">${pal.lb}</div>
+      </div>
+      <div class="evac-gauge">
+        <div class="evac-gauge-track">
+          <div class="evac-gauge-fill" style="width:${pct}%;background:${gaugeCl};"></div>
+        </div>
+        <div class="evac-gauge-val" style="color:${gaugeCl}">👥 ${item.cap.toLocaleString('fr-FR')}</div>
+      </div>`;
+    // Click to fly on map
+    ((idx)=>{row.onclick=()=>{
+      closeEvacPanel();
+      map.flyTo([D[idx][0],D[idx][1]],16,{duration:1.2,easeLinearity:0.2});
+      setTimeout(()=>{openMarkerPopup(idx);},800);
+    };})(item.i);
+    fr.appendChild(row);
+  });
+
+  evacList.appendChild(fr);
+  evacSummary.innerHTML=`<strong>${items.length}</strong> sites · <strong>${totalPop.toLocaleString('fr-FR')}</strong> personnes`;
+
+  // Animate gauges in (they start at 0 width via CSS transition)
+  requestAnimationFrame(()=>{
+    evacList.querySelectorAll('.evac-gauge-fill').forEach(el=>{
+      el.style.width=el.style.width; // force reflow for transition
+    });
+  });
+}
+
+function openEvacPanel(){
+  evacPanel.classList.add('open');
+  evacOverlay.classList.add('open');
+  evacCtrl._btn.classList.add('active');
+  renderEvacPanel();
+}
+function closeEvacPanel(){
+  evacPanel.classList.remove('open');
+  evacOverlay.classList.remove('open');
+  evacCtrl._btn.classList.remove('active');
+}
+
+document.getElementById('evac-close').onclick=closeEvacPanel;
+evacOverlay.onclick=closeEvacPanel;
+evacCountSel.onchange=e=>{evacN=parseInt(e.target.value);renderEvacPanel();};
+
+// Keyboard close
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evacPanel.classList.contains('open'))closeEvacPanel();});
+
+// ═══════════════════════════════════════════
+// 8. FILTER + RENDER (map + sidebar list)
+// ═══════════════════════════════════════════
+// Helper: open popup on a non-interactive marker
+function openMarkerPopup(idx){
+  const m=markers[idx];
+  if(!m._popBound){
+    m.bindPopup(popHtml(rec(D[m._i])),{maxWidth:340,className:'custom-popup'});
+    m._popBound=true;
+  }
+  m.setStyle({interactive:true});
+  m.openPopup();
+  m.setStyle({interactive:false});
+}
+
+let F={type:'',commune:'',acces:''};
+let q='';
+
+function apply(){
+  let n=0,nRisk=0,nIsole=0;
+  const res=document.getElementById('results');
+  const fr=document.createDocumentFragment();
+  const vis=[];
+  const newSet=new Set();
+
+  for(let i=0;i<total;i++){
+    const r=D[i];
+    const pl=markers[i]._pl;
+    if(hidden.has(pl))continue;
+    if(F.type&&_T[r[3]]!==F.type)continue;
+    if(F.commune&&_C[r[5]]!==F.commune)continue;
+    if(F.acces!==''){const fa=+F.acces;if(r[7]!==fa)continue;}
+    if(q){
+      const nm=(r[2]||'').toLowerCase();
+      const ad=(r[4]||'').toLowerCase();
+      const cm=_C[r[5]].toLowerCase();
+      if(!nm.includes(q)&&!ad.includes(q)&&!cm.includes(q))continue;
+    }
+
+    newSet.add(i);
+    vis.push(i);
+    n++;
+    if(r[6]>0)nRisk++;
+    if(r[7]===2)nIsole++;
+
+    if(n<=120){
+      const pal=gp(r[6]);
+      const bc=r[6]>2?'rgba(239,68,68,0.12)':r[6]>0?'rgba(234,179,8,0.12)':'rgba(100,116,139,0.06)';
+      const tc=r[6]>2?'#fca5a5':r[6]>0?'#eab308':'#64748b';
+      const it=document.createElement('div');
+      it.className='res-item';
+      it.innerHTML=`<div class="res-dot" style="background:${pal.cl}"></div>
+        <div class="res-info"><div class="res-name">${getIcon(_T[r[3]])} ${r[2]||'Sans nom'}</div><div class="res-sub">${_T[r[3]]} · ${_C[r[5]]}</div></div>
+        <div class="res-badge" style="background:${bc};color:${tc}">${pal.lb}</div>`;
+      ((idx)=>{it.onclick=()=>{map.flyTo([D[idx][0],D[idx][1]],17,{duration:1.1,easeLinearity:0.2});setTimeout(()=>{openMarkerPopup(idx);},750);};})(i);
+      fr.appendChild(it);
+    }
+  }
+
+  // Diff with previous state — only add/remove what changed
+  const toRemove=[];
+  _lastVisibleSet.forEach(i=>{if(!newSet.has(i))toRemove.push(markers[i]);});
+  const toAdd=[];
+  newSet.forEach(i=>{if(!_lastVisibleSet.has(i))toAdd.push(markers[i]);});
+
+  if(toRemove.length)layer.removeLayers(toRemove);
+  if(toAdd.length)layer.addLayers(toAdd);
+  _lastVisibleSet=newSet;
+
+  _lastVisibleIndices=vis;
+  res.innerHTML='';
+  res.appendChild(fr);
+  if(n>120){const el=document.createElement('div');el.className='res-more';el.textContent=`＋ ${(n-120).toLocaleString('fr-FR')} autres — affinez les filtres`;res.appendChild(el);}
+  animNum(document.getElementById('sv-visible'),n);
+  animNum(document.getElementById('sv-risk'),nRisk);
+  animNum(document.getElementById('sv-isole'),nIsole);
+
+  // Update right sidebar analytics
+  if(typeof updateAnalytics==='function')updateAnalytics(vis);
+}
+
+// Event bindings
+sT.onchange=e=>{F.type=e.target.value;apply();};
+sC.onchange=e=>{
+  F.commune=e.target.value;
+  apply();
+  // Auto-zoom on selected commune
+  if(F.commune){
+    const bounds=[];
+    for(let i=0;i<total;i++){
+      if(_C[D[i][5]]===F.commune)bounds.push([D[i][0],D[i][1]]);
+    }
+    if(bounds.length)map.flyToBounds(L.latLngBounds(bounds).pad(0.15),{duration:1.0,maxZoom:15,easeLinearity:0.2});
+  }
+};
+document.getElementById('f-acces').onchange=e=>{F.acces=e.target.value;apply();};
+document.getElementById('search').oninput=debounce(e=>{q=e.target.value.toLowerCase().trim();apply();},200);
+
+// ═══════════════════════════════════════════
+// 9. RIGHT SIDEBAR — TOGGLE + TABS + ANALYTICS
+// ═══════════════════════════════════════════
+document.getElementById('rs-toggle').onclick=()=>{
+  document.getElementById('rs-wrapper').classList.toggle('open');
+};
+
+document.querySelectorAll('.rs-tab').forEach(tab=>{
+  tab.onclick=()=>{
+    document.querySelectorAll('.rs-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.rs-panel').forEach(p=>{p.classList.remove('active');p.style.animation='none';});
+    tab.classList.add('active');
+    const panel=document.getElementById(tab.dataset.tab);
+    panel.classList.add('active');
+    // Re-trigger entrance animation
+    void panel.offsetWidth;
+    panel.style.animation='fadeInUp 0.4s cubic-bezier(0.16,1,0.3,1) both';
+  };
+});
+
+function updateAnalytics(visibleIndices){
+  const riskCounts=[0,0,0,0,0,0]; // 0=Au sec, 1-5=Risque 1-5
+  const accessCounts={sec:0,inonde:0,isole:0};
+  const typeIndices={}; // typeLabel → [data indices]
+  let weightedSum=0,exposedCount=0;
+
+  visibleIndices.forEach(i=>{
+    const r=D[i];
+    const risk=r[6];
+    const access=r[7];
+    const typeLabel=_T[r[3]];
+    const palIdx=risk<=0?0:risk>=5?5:Math.ceil(risk);
+    riskCounts[palIdx]++;
+    if(access===1)accessCounts.inonde++;
+    else if(access===2)accessCounts.isole++;
+    else accessCounts.sec++;
+    if(risk>0){
+      if(!typeIndices[typeLabel])typeIndices[typeLabel]=[];
+      typeIndices[typeLabel].push(i);
+      weightedSum+=risk;
+      exposedCount++;
+    }
+  });
+
+  renderGauge(weightedSum,exposedCount,visibleIndices.length,riskCounts);
+  renderRiskBars(riskCounts);
+  renderTypeBars(typeIndices);
+  renderDonut(accessCounts,visibleIndices.length);
+}
+
+// ── GAUGE (arc + KPIs) ──
+function renderGauge(weightedSum,exposedCount,totalVis,riskCounts){
+  const score=exposedCount>0?(weightedSum/exposedCount):0;
+  const scoreRound=Math.round(score*100)/100;
+
+  let col,label;
+  if(score<1){col='#64748b';label='Situation maîtrisée';}
+  else if(score<2){col='#eab308';label='Vigilance requise';}
+  else if(score<3){col='#f59e0b';label='Situation préoccupante';}
+  else if(score<4){col='#ef4444';label='Situation critique';}
+  else{col='#dc2626';label='Situation catastrophique';}
+
+  // SVG arc gauge
+  const arcEl=document.getElementById('g-arc');
+  const W=200,H=115,cx=100,cy=105,R=85,sw=12;
+  const startA=Math.PI,endA=2*Math.PI;
+  const valA=startA+(score/5)*(endA-startA);
+  const x1=cx+R*Math.cos(startA),y1=cy+R*Math.sin(startA);
+  const x2=cx+R*Math.cos(endA),y2=cy+R*Math.sin(endA);
+  const vx=cx+R*Math.cos(valA),vy=cy+R*Math.sin(valA);
+  const large1=valA-startA>Math.PI?1:0;
+
+  // Tick marks
+  let ticks='';
+  for(let i=0;i<=5;i++){
+    const a=startA+(i/5)*(endA-startA);
+    const tx1=cx+(R+6)*Math.cos(a),ty1=cy+(R+6)*Math.sin(a);
+    const tx2=cx+(R-1)*Math.cos(a),ty2=cy+(R-1)*Math.sin(a);
+    ticks+=`<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="var(--text3)" stroke-width="1" opacity="0.4"/>`;
+    const lx=cx+(R+16)*Math.cos(a),ly=cy+(R+16)*Math.sin(a);
+    ticks+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="var(--text3)" font-family="JetBrains Mono,monospace" font-size="8" font-weight="500">${i}</text>`;
+  }
+
+  // Compute arc length for animation
+  const arcLen=score>0?Math.abs(valA-startA)*R:0;
+
+  arcEl.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    ${ticks}
+    <path d="M${x1},${y1} A${R},${R} 0 1 1 ${x2},${y2}" fill="none" stroke="var(--border)" stroke-width="${sw}" stroke-linecap="round"/>
+    ${score>0?`<path d="M${x1},${y1} A${R},${R} 0 ${large1} 1 ${vx},${vy}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" filter="drop-shadow(0 0 6px ${col}66)" stroke-dasharray="${arcLen}" stroke-dashoffset="${arcLen}">
+      <animate attributeName="stroke-dashoffset" from="${arcLen}" to="0" dur="0.8s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1" keyTimes="0;1"/>
+    </path>`:''}
+    <circle cx="${vx}" cy="${vy}" r="5" fill="${col}" stroke="var(--card)" stroke-width="2" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.3s" begin="0.6s" fill="freeze"/>
+      <animate attributeName="r" from="0" to="5" dur="0.3s" begin="0.6s" fill="freeze"/>
+    </circle>
+  </svg>
+  <div class="gauge-score-overlay">
+    <div class="gauge-score" style="color:${col}">${scoreRound.toFixed(2)}<span class="gauge-score-unit">/ 5</span></div>
+  </div>`;
+
+  const labelEl=document.getElementById('g-label');
+  labelEl.textContent=label;
+  labelEl.style.background=col+'18';
+  labelEl.style.color=col;
+  labelEl.style.border='1px solid '+col+'33';
+
+  document.getElementById('g-label-sub').innerHTML=`${exposedCount} sites exposés sur ${totalVis} affichés`;
+
+  // KPIs
+  const mostDangerous=riskCounts[4]+riskCounts[5];
+  const pctExposed=totalVis>0?Math.round((exposedCount/totalVis)*100):0;
+  document.getElementById('g-kpis').innerHTML=`
+    <div class="rs-kpi"><div class="rs-kpi-val" style="color:var(--red)">${mostDangerous}</div><div class="rs-kpi-label">Risque 4–5</div></div>
+    <div class="rs-kpi"><div class="rs-kpi-val" style="color:${col}">${pctExposed}%</div><div class="rs-kpi-label">Taux d'exposition</div></div>`;
+
+  // Detail with mini-bars
+  const labels=['Au sec','Risque 1','Risque 2','Risque 3','Risque 4','Risque 5'];
+  const colors=['#64748b','#eab308','#f59e0b','#ef4444','#dc2626','#991b1b'];
+  const maxC=Math.max(1,...riskCounts);
+  document.getElementById('g-detail').innerHTML=labels.map((lb,idx)=>{
+    const barW=Math.max(2,(riskCounts[idx]/maxC)*100);
+    return`<div class="gauge-detail-row">
+      <div class="gauge-detail-dot" style="background:${colors[idx]};box-shadow:0 0 5px ${colors[idx]}55;"></div>
+      <div class="gauge-detail-label">${lb}</div>
+      <div class="gauge-detail-bar"><div class="gauge-detail-bar-fill" style="width:${barW}%;background:${colors[idx]};"></div></div>
+      <div class="gauge-detail-val" style="color:${colors[idx]}">${riskCounts[idx]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── RISK BARS (vertical) ──
+function renderRiskBars(riskCounts){
+  const container=document.getElementById('risk-bars');
+  const labels=['Risque 1','Risque 2','Risque 3','Risque 4','Risque 5'];
+  const colors=['#eab308','#f59e0b','#ef4444','#dc2626','#991b1b'];
+  const vals=riskCounts.slice(1);
+  const maxVal=Math.max(1,...vals);
+  const totalRisk=vals.reduce((a,b)=>a+b,0);
+
+  // KPIs
+  const peakIdx=vals.indexOf(Math.max(...vals));
+  document.getElementById('risk-kpis').innerHTML=`
+    <div class="rs-kpi"><div class="rs-kpi-val" style="color:${colors[peakIdx]}">${vals[peakIdx]}</div><div class="rs-kpi-label">Pic : ${labels[peakIdx]}</div></div>
+    <div class="rs-kpi"><div class="rs-kpi-val" style="color:var(--text)">${totalRisk}</div><div class="rs-kpi-label">Total à risque</div></div>`;
+
+  container.innerHTML=vals.map((v,idx)=>{
+    const hPct=Math.max(2,Math.round((v/maxVal)*85));
+    const pctOfTotal=totalRisk>0?Math.round((v/totalRisk)*100):0;
+    return`<div class="bar-v-col">
+      <div class="bar-v-val" style="color:${colors[idx]}">${v}</div>
+      <div class="bar-v-bar" style="height:${hPct}%;background:${colors[idx]};box-shadow:0 2px 12px ${colors[idx]}44;" title="${labels[idx]}: ${v} sites (${pctOfTotal}%)"></div>
+      <div class="bar-v-label">${labels[idx].replace('Risque ','R')}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('risk-total').innerHTML=`<b>${totalRisk}</b> sites exposés — <span style="color:${colors[peakIdx]}">${labels[peakIdx]}</span> concentre le plus de sites (${vals[peakIdx]})`;
+}
+
+// ── TYPE BARS (expandable cards with site list) ──
+let _typeExpandedIdx=-1; // which category card is open (-1=none)
+
+function renderTypeBars(typeIndices){
+  const container=document.getElementById('type-bars');
+  const sorted=Object.entries(typeIndices).sort((a,b)=>b[1].length-a[1].length);
+  const top=sorted.slice(0,10);
+  if(top.length===0){
+    container.innerHTML='<div style="text-align:center;color:var(--text3);font-size:11px;padding:40px 0;">Aucun site à risque avec les filtres actuels</div>';
+    _typeExpandedIdx=-1;
+    return;
+  }
+  const maxVal=top[0][1].length;
+  const totalRisk=sorted.reduce((s,e)=>s+e[1].length,0);
+  const accentColors=['#ef4444','#f59e0b','#5b8af5','#06b6d4','#10b981','#8b5cf6','#ec4899','#64748b','#a78bfa','#fb923c'];
+
+  container.innerHTML='';
+  const frag=document.createDocumentFragment();
+
+  top.forEach(([label,indices],idx)=>{
+    const count=indices.length;
+    const pct=Math.max(4,(count/maxVal)*100);
+    const icon=getIcon(label);
+    const col=accentColors[idx%accentColors.length];
+    const isOpen=_typeExpandedIdx===idx;
+
+    const card=document.createElement('div');
+    card.className='bar-h-row'+(isOpen?' expanded':'');
+
+    // Header (clickable to expand)
+    const header=document.createElement('div');
+    header.className='bar-h-header';
+    header.innerHTML=`
+      <div class="bar-h-top">
+        <div class="bar-h-rank ${idx<3?'top3':''}">#${idx+1}</div>
+        <div class="bar-h-label" title="${label}">${icon} ${label}</div>
+        <div class="bar-h-val" style="color:${col}">${count}</div>
+        <div class="bar-h-chevron ${isOpen?'open':''}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="bar-h-track">
+        <div class="bar-h-fill" style="width:${pct}%;background:${col};"></div>
+      </div>`;
+
+    header.onclick=()=>{
+      if(_typeExpandedIdx===idx){_typeExpandedIdx=-1;}
+      else{_typeExpandedIdx=idx;}
+      renderTypeBars(typeIndices);
+    };
+    card.appendChild(header);
+
+    // Expandable site list
+    if(isOpen){
+      const list=document.createElement('div');
+      list.className='bar-h-sites';
+
+      // Sort sites by risk desc
+      const sortedSites=[...indices].sort((a,b)=>D[b][6]-D[a][6]);
+      sortedSites.forEach(i=>{
+        const r=D[i];
+        const pal=gp(r[6]);
+        const ac=r[7]===1?'🌊':r[7]===2?'🚧':'✅';
+        const site=document.createElement('div');
+        site.className='bar-h-site';
+        site.innerHTML=`
+          <div class="bar-h-site-dot" style="background:${pal.cl};box-shadow:0 0 4px ${pal.cl}55;"></div>
+          <div class="bar-h-site-info">
+            <div class="bar-h-site-name">${r[2]||'Sans nom'}</div>
+            <div class="bar-h-site-meta">${_C[r[5]]} · ${ac} ${pal.lb}</div>
+          </div>
+          <div class="bar-h-site-go" title="Voir sur la carte">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="2"/><path d="M11 19c-4.3-2.5-7-6.5-7-9a7 7 0 0 1 14 0c0 2.5-2.7 6.5-7 9z"/></svg>
+          </div>`;
+        site.onclick=(e)=>{
+          e.stopPropagation();
+          map.flyTo([r[0],r[1]],17,{duration:1.0,easeLinearity:0.2});
+          setTimeout(()=>{openMarkerPopup(i);},700);
+        };
+        list.appendChild(site);
+      });
+
+      card.appendChild(list);
+    }
+
+    frag.appendChild(card);
+  });
+
+  container.appendChild(frag);
+}
+
+// ── DONUT (larger + descriptive legend) ──
+function renderDonut(accessCounts,totalVis){
+  const container=document.getElementById('donut-wrap');
+  const data=[
+    {label:'Au sec',val:accessCounts.sec,color:'#475569',icon:'✅',desc:'Accessible, hors zone inondée'},
+    {label:'Inondé',val:accessCounts.inonde,color:'#2596be',icon:'🌊',desc:'Site directement touché par les eaux'},
+    {label:'Isolé',val:accessCounts.isole,color:'#06b6d4',icon:'🚧',desc:'Routes coupées, site inaccessible'}
+  ];
+  const total=Math.max(1,totalVis);
+  const R=72,r=50,cx=82,cy=82;
+  let cumAngle=-Math.PI/2;
+
+  let paths='';
+  data.forEach(d=>{
+    const frac=d.val/total;
+    if(frac<=0)return;
+    const angle=Math.min(frac*2*Math.PI,2*Math.PI-0.001);
+    const x1=cx+R*Math.cos(cumAngle),y1=cy+R*Math.sin(cumAngle);
+    const x2=cx+R*Math.cos(cumAngle+angle),y2=cy+R*Math.sin(cumAngle+angle);
+    const ix1=cx+r*Math.cos(cumAngle+angle),iy1=cy+r*Math.sin(cumAngle+angle);
+    const ix2=cx+r*Math.cos(cumAngle),iy2=cy+r*Math.sin(cumAngle);
+    const large=angle>Math.PI?1:0;
+    paths+=`<path d="M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${ix1},${iy1} A${r},${r} 0 ${large} 0 ${ix2},${iy2} Z" fill="${d.color}" opacity="0" stroke="var(--card)" stroke-width="2">
+      <animate attributeName="opacity" from="0" to="0.85" dur="0.6s" begin="${0.1 + cumAngle * 0.15}s" fill="freeze"/>
+      <animateTransform attributeName="transform" type="scale" from="0.85 0.85" to="1 1" dur="0.5s" begin="${0.1 + cumAngle * 0.15}s" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="translate" from="${cx*0.15} ${cy*0.15}" to="0 0" dur="0.5s" begin="${0.1 + cumAngle * 0.15}s" fill="freeze" additive="sum"/>
+    </path>`;
+    cumAngle+=angle;
+  });
+
+  const exposed=accessCounts.inonde+accessCounts.isole;
+  paths+=`<text x="${cx}" y="${cy-5}" text-anchor="middle" class="donut-center-val" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.3s" fill="freeze"/>${exposed}</text>`;
+  paths+=`<text x="${cx}" y="${cy+10}" text-anchor="middle" class="donut-center-label" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="0.4s" fill="freeze"/>exposés</text>`;
+
+  const legend=data.map(d=>{
+    const pct=total>0?Math.round((d.val/total)*100):0;
+    return`<div class="donut-leg-item">
+      <div class="donut-leg-dot" style="background:${d.color};box-shadow:0 0 6px ${d.color}55;"></div>
+      <div class="donut-leg-icon">${d.icon}</div>
+      <div class="donut-leg-info">
+        <div class="donut-leg-name">${d.label}</div>
+        <div class="donut-leg-desc">${d.desc}</div>
+      </div>
+      <div class="donut-leg-right">
+        <span class="donut-leg-pct" style="color:${d.color}">${pct}%</span>
+        <span class="donut-leg-count">${d.val.toLocaleString('fr-FR')}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  container.innerHTML=`
+    <svg class="donut-svg" width="164" height="164" viewBox="0 0 164 164">${paths}</svg>
+    <div class="donut-legend">${legend}</div>`;
+}
+
+apply();
+</script>
+</body>
+</html>
